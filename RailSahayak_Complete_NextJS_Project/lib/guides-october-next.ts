@@ -448,10 +448,11 @@ export const nextAdditions: Record<string, GuideAddition> = {
     ],
     "sections": [
       {
-        "title": "Both are AC classes, but not the same product",
-        "titleHi": "दोनों AC श्रेणियाँ हैं, पर समान नहीं",
-        "body": "3E identifies AC 3-tier Economy; 3A identifies AC 3-tier. Compare the actual train and offered fare rather than assuming every Economy coach has the same layout or that the saving is always a fixed percentage. Your best choice depends on availability, trip length, sleeping needs and budget.",
-        "bodyHi": "3E AC 3-tier Economy और 3A AC 3-tier की पहचान है। हर Economy कोच का एक जैसा लेआउट या बचत का तय प्रतिशत मानने के बजाय वास्तविक ट्रेन और किराया देखें। सही चुनाव उपलब्धता, यात्रा अवधि, सोने की जरूरत और बजट पर निर्भर है।"
+        "title": "3E is AC 3-tier Economy. 3A is AC 3-tier.",
+        "titleHi": "3E एसी थ्री टियर इकोनॉमी है। 3A एसी थ्री टियर है।",
+        "body": "Both offer air-conditioned sleeping berths. Economy coaches can have a denser berth layout. If your train offers both classes, compare the fare and seat status for the same date before choosing.",
+        "bodyHi": "दोनों में सोने के लिए वातानुकूलित बर्थ होती हैं। इकोनॉमी कोच में बर्थ की संख्या अधिक हो सकती है। अगर आपकी ट्रेन में दोनों श्रेणियाँ हैं, तो एक ही तारीख का किराया और सीट उपलब्धता देखकर चुनें।",
+        "links": [{"href": "/seat-availability", "label": "Check seats for your train", "labelHi": "अपनी ट्रेन में सीट देखें"}]
       },
       {
         "title": "What do the coach-design figures tell you?",

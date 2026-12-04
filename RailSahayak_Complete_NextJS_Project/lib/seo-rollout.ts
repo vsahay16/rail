@@ -161,14 +161,14 @@ export const seoRolloutCopy: Record<string,SeoRolloutCopy> = {
     "description": "PNR कोड, RAC, वेटलिस्ट, ट्रेन बुकिंग, कोच और स्टेशन बदलने की जानकारी पढ़ें। जरूरत के अनुसार संबंधित RailQ टूल खोलकर जाँचें।"
   },
   "/guides/3e-vs-3a-train-class": {
-    "title": "3E vs 3A in Trains: AC Economy vs AC 3 Tier",
+    "title": "3E vs 3A in Indian Trains: What’s the Difference?",
     "description": "Compare 3E and 3A accommodation, fare checks, linen and practical travel needs. Understand the difference before choosing a train class.",
-    "h1": "3E vs 3A in Trains: AC Economy vs AC 3 Tier"
+    "h1": "3E vs 3A in Indian Trains: What’s the Difference?"
   },
   "/hi/guides/3e-vs-3a-train-class": {
-    "title": "ट्रेन में 3E और 3A का अंतर: AC इकोनॉमी या 3 टियर?",
+    "title": "भारतीय ट्रेनों में 3E और 3A में क्या अंतर है?",
     "description": "3E और 3A की बर्थ व्यवस्था, किराया जाँच, लिनन और यात्रा जरूरतों की तुलना करें। ट्रेन श्रेणी चुनने से पहले अंतर समझें।",
-    "h1": "ट्रेन में 3E और 3A का अंतर: AC इकोनॉमी या 3 टियर?"
+    "h1": "भारतीय ट्रेनों में 3E और 3A में क्या अंतर है?"
   },
   "/guides/booking-and-advance-reservation": {
     "title": "Train Advance Reservation: Booking Date & Checklist",

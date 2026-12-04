@@ -83,7 +83,12 @@ export function RouteSeatComparison({ trains, initialDate = "", hi, onRemove }: 
           });
         }
       }));
-      if (!controller.signal.aborted) setResult({ selection: trains, date, travelClass, quota, trains: results });
+      if (!controller.signal.aborted) {
+        const usable = results.filter(result => result.dates.size > 0).length;
+        const outcome = usable === results.length ? "success" : usable ? "incomplete" : results.some(result => result.error) ? "error" : "empty";
+        trackEvent("seat_comparison_result", { tool: "seat-availability", outcome });
+        setResult({ selection: trains, date, travelClass, quota, trains: results });
+      }
     } finally {
       active.current = null;
       setBusy(false);

@@ -240,7 +240,7 @@ export function RailProviderResult({ toolSlug, payload, hi, search }: { toolSlug
   const cache = record(payload.railq);
   const content = toolSlug === "live-train-status" ? <LiveResult data={data} hi={hi} search={search} />
     : toolSlug === "train-schedule" ? <ScheduleResult data={data} hi={hi} />
-    : toolSlug === "trains-between-stations" ? <BetweenResult data={data} hi={hi} search={search} />
+    : toolSlug === "trains-between-stations" ? <BetweenResult data={data} hi={hi} search={search} inlineSeats />
     : toolSlug === "seat-availability" ? <AvailabilityResult data={data} hi={hi} cache={cache} />
     : toolSlug === "train-fare" ? <FareResult data={data} hi={hi} />
     : toolSlug === "station-arrivals-departures" ? <StationResult data={data} hi={hi} />

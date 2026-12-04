@@ -1,5 +1,6 @@
 "use client";
 import { LocalizedLink as Link } from "./localized-link";
+import { trackEvent } from "@/lib/analytics";
 import styles from "./journey-improvements.module.css";
 export function NextUsefulStep({tool,hi}:{tool:string;hi:boolean}) {
  const t=(en:string,hindi:string)=>hi?hindi:en;
@@ -17,5 +18,5 @@ export function NextUsefulStep({tool,hi}:{tool:string;hi:boolean}) {
  else if(tool==="chart-preparation-calculator") {description=t("This is a time estimate, not confirmation that a chart has been prepared. Check the actual chart and each passenger’s status through PNR enquiry.","यह समय का अनुमान है, चार्ट तैयार होने की पुष्टि नहीं। PNR पूछताछ में वास्तविक चार्ट और हर यात्री की स्थिति जाँचें।");links=[["/pnr-status",t("Check actual PNR chart status","वास्तविक PNR चार्ट स्थिति देखें")],["/guides/chart-preparation",t("Understand chart preparation","चार्ट तैयारी समझें")]];}
  else if(tool==="connecting-trains") {description=t("Check whether the transfer gap works for your luggage, mobility needs and any station change. Scheduled timings cannot guarantee a connection.","सामान, चलने-फिरने की जरूरत और स्टेशन बदलने के लिए पर्याप्त समय जाँचें। निर्धारित समय कनेक्शन की गारंटी नहीं है।");links=[["/connection-buffer-calculator",t("Check your connection buffer","कनेक्शन का समय जाँचें")]];}
  else return null;
- return <aside className={styles.panel}><h2>{t("Next useful step","अगला उपयोगी कदम")}</h2><p>{description}</p><nav className={styles.links}>{links.map(([href,label])=><Link key={href} href={href}>{label}</Link>)}</nav></aside>;
+ return <aside className={styles.panel}><h2>{t("Next useful step","अगला उपयोगी कदम")}</h2><p>{description}</p><nav className={styles.links}>{links.map(([href,label])=><Link key={href} href={href} onClick={tool === "chart-preparation-calculator" && href === "/pnr-status" ? () => trackEvent("next_step_clicked", {tool, step:"pnr"}) : undefined}>{label}</Link>)}</nav></aside>;
 }
