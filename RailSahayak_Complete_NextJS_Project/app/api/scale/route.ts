@@ -13,6 +13,9 @@ import { record } from "@/lib/rail-data";
 
 function resolvePath(p: URLSearchParams) {
   const action = p.get("action");
+  const train = p.get("train") || "";
+  if (action === "delays" && /^\d{5}$/.test(train))
+    return "trains/" + train + "/delays";
   if (action === "map") return "trains/live-map";
   const q = (p.get("q") || "").trim();
   if (
@@ -69,6 +72,22 @@ async function load(path: string, key: string) {
     return data.locations
       .map((v) => ({ id: String(v.id), name: v.locationName || v.name }))
       .filter((v) => /^\d+$/.test(v.id) && typeof v.name === "string");
+  }
+  if (path.endsWith("/delays")) {
+    if (
+      String(data.trainNo) !== path.split("/")[1] ||
+      !Array.isArray(data.stations)
+    )
+      throw new Error();
+    return {
+      period: data.period,
+      runs: record(data.summary).totalRuns,
+      stations: data.stations.map((x) => ({
+        code: x.stationCode,
+        arrival: record(x.arrival).averageDelayMinutes,
+        departure: record(x.departure).averageDelayMinutes,
+      })),
+    };
   }
   if (path.startsWith("trains/")) {
     if (!Array.isArray(data.trains)) throw new Error();
@@ -135,13 +154,15 @@ export async function GET(req: NextRequest) {
     if (!task) {
       task = load(path, key)
         .then((value) => {
-          const ttl = path.includes("/suggest/")
-            ? 3600
-            : path.startsWith("trains/")
-              ? 60
-              : path.includes("/details/")
-                ? 0
-                : 30;
+          const ttl = path.endsWith("/delays")
+            ? 21600
+            : path.includes("/suggest/")
+              ? 3600
+              : path.startsWith("trains/")
+                ? 60
+                : path.includes("/details/")
+                  ? 0
+                  : 30;
           if (ttl) {
             if (cache.size >= 100) cache.delete(cache.keys().next().value!);
             cache.set(path, { value, until: Date.now() + ttl * 1000 });

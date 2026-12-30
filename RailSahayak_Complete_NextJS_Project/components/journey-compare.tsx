@@ -28,8 +28,8 @@ const empty = { id: "", name: "" };
 const classes = ["SL", "3A", "3E", "2A", "1A", "CC", "2S", "EC"];
 type Rail = {
   train: { number: string; name: string };
-  from: { code: string; departure: string };
-  to: { code: string; arrival: string };
+  from: { code: string; name?: string; departure: string };
+  to: { code: string; name?: string; arrival: string };
   duration?: number;
 };
 type Quote = { day?: SeatDay; amount: number | null };
@@ -56,6 +56,296 @@ const key = (r: Rail) => [r.train.number, r.from.code, r.to.code].join("-");
 function duration(n?: number) {
   return n && n > 0 ? Math.floor(n / 60) + "h " + (n % 60) + "m" : "—";
 }
+async function getQuote(r: Rail, date: string, cls: string) {
+  const p = {
+    train: r.train.number,
+    from: r.from.code,
+    to: r.to.code,
+    date,
+    class: cls,
+    quota: "GN",
+  };
+  const [seat, fare] = await Promise.allSettled([
+    rail({ ...p, action: "availability" }),
+    rail({ ...p, action: "fare" }),
+  ]);
+  const day =
+    seat.status === "fulfilled" &&
+    String(seat.value.trainNumber) === p.train &&
+    seat.value.classCode === cls
+      ? seat.value.calendar?.find((x) => x.date === date)
+      : undefined;
+  const f = fare.status === "fulfilled" ? fare.value : undefined;
+  const amount =
+    f &&
+    String(f.trainNumber) === p.train &&
+    f.from === p.from &&
+    f.to === p.to &&
+    f.classCode === cls
+      ? price(f.breakdown?.totalFare)
+      : null;
+  return { day, amount };
+}
+function minutes(time?: string) {
+  if (!time || !/^([01]\d|2[0-3]):[0-5]\d(:\d\d)?$/.test(time)) return NaN;
+  return Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+}
+type Stats = {
+  period?: { fromDate: string; toDate: string };
+  runs?: number;
+  stations: {
+    code: string;
+    arrival: number | null;
+    departure: number | null;
+  }[];
+};
+function Explore({
+  r,
+  date,
+  cls,
+  hi,
+  refresh,
+  locked,
+  current,
+}: {
+  r: Rail;
+  date: string;
+  cls: string;
+  hi: boolean;
+  refresh: () => void;
+  locked: boolean;
+  current?: Quote;
+}) {
+  const t = hi ? hindi : en;
+  const [stats, set] = useState<Stats>(),
+    [busy, work] = useState(""),
+    [error, fail] = useState(false),
+    [other, save] = useState<Record<string, Quote>>({});
+  const dates = [-1, 0, 1]
+    .map((n) =>
+      new Date(Date.parse(date) + 86400000 * n).toISOString().slice(0, 10),
+    )
+    .filter((d) => d >= todayInIndia());
+  async function check(d: string) {
+    work(d);
+    fail(false);
+    try {
+      if (d === "history")
+        set(await request<Stats>({ action: "delays", train: r.train.number }));
+      else {
+        const q = await getQuote(r, d, cls);
+        save((prev) => ({ ...prev, [d]: q }));
+      }
+    } catch {
+      fail(true);
+    } finally {
+      work("");
+    }
+  }
+  const fmt = (v?: number | null) =>
+    typeof v === "number" && Number.isFinite(v)
+      ? v + " " + t("min", "मिनट")
+      : "—";
+  return (
+    <details className={s.panel}>
+      <summary>
+        {t("Flexible dates & delay history", "अन्य तारीखें और देरी का इतिहास")}
+      </summary>
+      <p>
+        {cls} · {r.from.code} → {r.to.code} ·{" "}
+        {t(
+          "Check each date separately. Confirm the schedule before booking.",
+          "हर तारीख अलग से जाँचें। बुकिंग से पहले समय जाँचें।",
+        )}
+      </p>
+      {dates.map((d) => {
+        const q = d === date && current ? current : other[d];
+        return (
+          <div key={d}>
+            <button
+              disabled={!!busy || locked}
+              onClick={() => (d === date ? refresh() : check(d))}
+            >
+              {d} ·{" "}
+              {busy === d
+                ? "…"
+                : q
+                  ? t("Refresh", "फिर जाँचें")
+                  : t("Check", "जाँचें")}
+            </button>
+            {q && (
+              <p>
+                {q.amount ? "₹" + q.amount : "—"} ·{" "}
+                {q.day
+                  ? seatDayText(q.day, hi)
+                  : t("No seat data", "सीट की जानकारी नहीं")}
+              </p>
+            )}
+          </div>
+        );
+      })}
+      {!stats ? (
+        <button disabled={!!busy} onClick={() => check("history")}>
+          {busy === "history" ? "…" : t("Check average delays", "औसत देरी देखें")}
+        </button>
+      ) : (
+        <p>
+          {t("Historical averages", "औसत देरी")} · {stats.period?.fromDate} –{" "}
+          {stats.period?.toDate} · {stats.runs ?? "—"} {t("runs", "यात्राएँ")}
+          <br />
+          {r.from.code} {t("departure", "प्रस्थान")} ·{" "}
+          {fmt(stats.stations.find((x) => x.code === r.from.code)?.departure)}
+          <br />
+          {r.to.code} {t("arrival", "आगमन")} ·{" "}
+          {fmt(stats.stations.find((x) => x.code === r.to.code)?.arrival)}
+          <br />
+          {t("— means no data", "— जानकारी उपलब्ध नहीं")}
+        </p>
+      )}
+      {error && (
+        <p role="alert">
+          {t("Data unavailable. Try again.", "जानकारी नहीं मिली। फिर कोशिश करें।")}
+        </p>
+      )}
+    </details>
+  );
+}
+function Connect({
+  from,
+  to,
+  date,
+  hi,
+  exclude,
+}: {
+  from: string;
+  to: string;
+  date: string;
+  hi: boolean;
+  exclude: string;
+}) {
+  const t = hi ? hindi : en;
+  const [via, change] = useState(""),
+    [busy, work] = useState(false),
+    [error, fail] = useState(false),
+    [pairs, save] =
+      useState<{ a: Rail; b: Rail; gap: number; total: number }[]>();
+  async function find() {
+    work(true);
+    fail(false);
+    save(undefined);
+    const leg = async (from: string, to: string) =>
+      (await rail({ action: "between", from, to, date })).trains?.filter(
+        (x) =>
+          x.from.code === from &&
+          x.to.code === to &&
+          x.train.number !== exclude &&
+          futureDeparture(date, x.from.departure) &&
+          Number(x.duration) > 0,
+      ) || [];
+    try {
+      const [first, last] = await Promise.all([leg(from, via), leg(via, to)]);
+      save(
+        first
+          .flatMap((a) =>
+            last.flatMap((b) => {
+              const end = minutes(a.from.departure) + Number(a.duration),
+                gap = minutes(b.from.departure) - end;
+              return a.train.number !== b.train.number &&
+                end === minutes(a.to.arrival) &&
+                gap >= 60 &&
+                gap <= 360
+                ? [
+                    {
+                      a,
+                      b,
+                      gap,
+                      total: Number(a.duration) + gap + Number(b.duration),
+                    },
+                  ]
+                : [];
+            }),
+          )
+          .sort((a, b) => a.total - b.total)
+          .slice(0, 8),
+      );
+    } catch {
+      fail(true);
+    } finally {
+      work(false);
+    }
+  }
+  return (
+    <details className={s.panel}>
+      <summary>
+        {t("Find connecting trains", "कनेक्टिंग ट्रेन खोजें")} · {from} → {to}
+      </summary>
+      <p>
+        {date} ·{" "}
+        {t(
+          "Both trains must depart on this date. Allow 1–6 hours at the same station. Schedules only. Check seats separately and allow for delays.",
+          "दोनों ट्रेनें इसी दिन चलें। एक स्टेशन पर 1–6 घंटे का अंतर। केवल समय सारणी। सीटें अलग जाँचें और देरी का ध्यान रखें।",
+        )}
+      </p>
+      <fieldset disabled={busy}>
+        <label>
+          {t("Change trains at", "यहाँ ट्रेन बदलें")}
+          <StationInput
+            name="via"
+            hi={hi}
+            value={via}
+            onChange={(v) => {
+              change(v.trim().toUpperCase());
+              save(undefined);
+              fail(false);
+            }}
+          />
+        </label>
+        <button
+          disabled={!/^[A-Z0-9]{1,5}$/.test(via) || [from, to].includes(via)}
+          onClick={find}
+        >
+          {busy ? "…" : t("Find connections", "विकल्प खोजें")}
+        </button>
+      </fieldset>
+      {error && (
+        <p role="alert">
+          {t(
+            "Schedules unavailable. Try again.",
+            "समय सारणी नहीं मिली। फिर कोशिश करें।",
+          )}
+        </p>
+      )}
+      {pairs?.length === 0 && (
+        <p>
+          {t(
+            "No matching connection. Try another station.",
+            "कोई विकल्प नहीं। दूसरा स्टेशन चुनें।",
+          )}
+        </p>
+      )}
+      {pairs?.map(({ a, b, gap, total }) => (
+        <article key={key(a) + key(b)}>
+          <b>
+            {a.train.number} · {a.train.name}
+          </b>
+          <p>
+            {from} {a.from.departure} → {via} {a.to.arrival}
+          </p>
+          <strong>
+            {t("Transfer", "अंतर")} · {duration(gap)}
+          </strong>
+          <p>
+            {b.train.number} · {b.train.name}
+            <br />
+            {via} {b.from.departure} → {to} {b.to.arrival}
+          </p>
+          {t("Total", "कुल")} · {duration(total)}
+        </article>
+      ))}
+    </details>
+  );
+}
+
 export function JourneyCompare({ hi }: { hi: boolean }) {
   const t = hi ? hindi : en;
   const [from, setFrom] = useState(""),
@@ -155,31 +445,7 @@ export function JourneyCompare({ hi }: { hi: boolean }) {
   async function quote(r: Rail) {
     work(key(r));
     note("");
-    const p = {
-      train: r.train.number,
-      from: r.from.code,
-      to: r.to.code,
-      date,
-      class: cls,
-      quota: "GN",
-    };
-    const [seat, fare] = await Promise.allSettled([
-      rail({ ...p, action: "availability" }),
-      rail({ ...p, action: "fare" }),
-    ]);
-    const day =
-      seat.status === "fulfilled"
-        ? seat.value.calendar?.find((x) => x.date === date)
-        : undefined;
-    const f = fare.status === "fulfilled" ? fare.value : undefined;
-    const amount =
-      f &&
-      String(f.trainNumber) === p.train &&
-      f.from === p.from &&
-      f.to === p.to &&
-      f.classCode === cls
-        ? price(f.breakdown?.totalFare)
-        : null;
+    const { day, amount } = await getQuote(r, date, cls);
     setQuotes((prev) => ({ ...prev, [key(r)]: { day, amount } }));
     clock(Date.now());
     work("");
@@ -310,6 +576,25 @@ export function JourneyCompare({ hi }: { hi: boolean }) {
       (x.amount ?? Infinity) - (y.amount ?? Infinity),
   );
   const best = shown.find((x) => x.eligible);
+  const ranked = shown
+    .filter((x) => x.eligible && Number(x.minutes) > 0)
+    .sort((a, b) => Number(a.minutes) - Number(b.minutes));
+  const night = ranked.find(
+    (x) =>
+      minutes(x.depart) >= 1080 &&
+      minutes(x.depart) + Number(x.minutes) >= 1440,
+  );
+  const alternate = Array.from(
+    new Set(
+      (trains || [])
+        .flatMap((r) => [
+          r.from.code !== from ? r.from.code : "",
+          r.to.code !== to ? r.to.code : "",
+        ])
+        .filter(Boolean),
+    ),
+  );
+
   return (
     <main className={styles.wrap}>
       <small>RAILQ / {t("JOURNEY PLANNER", "यात्रा योजना")}</small>
@@ -417,6 +702,15 @@ export function JourneyCompare({ hi }: { hi: boolean }) {
           </small>
         )}
       </fieldset>
+      {valid.test(from) &&
+        valid.test(to) &&
+        from !== to &&
+        date >= todayInIndia() && (
+          <Connect
+            key={[from, to, date, exclude].join(":")}
+            {...{ from, to, date, hi, exclude }}
+          />
+        )}
       <div role="alert">{err}</div>
       {(trains || result) && (
         <>
@@ -450,6 +744,17 @@ export function JourneyCompare({ hi }: { hi: boolean }) {
                 "केवल दिखाई गई बसें और जाँची गई ट्रेनें शामिल हैं। बस का शुरुआती किराया है। बुकिंग से पहले सीट की शर्तें और स्टॉप जाँचें। समय IST में है।",
               )}
             </p>
+            {[ranked[0], night].map((pick, i) =>
+              pick ? (
+                <p key={i}>
+                  <strong>
+                    {i ? t("Overnight", "रात का सफ़र") : t("Fastest", "सबसे तेज़")}
+                  </strong>{" "}
+                  · {pick.name} · {pick.depart} → {pick.arrive} ·{" "}
+                  {duration(pick.minutes)} · ₹{pick.amount}
+                </p>
+              ) : null,
+            )}
             {nearby && (
               <p>
                 {t(
@@ -466,6 +771,40 @@ export function JourneyCompare({ hi }: { hi: boolean }) {
             )}
           </section>
           {notice && <p role="alert">{notice}</p>}
+          {alternate.length > 0 && (
+            <aside className={s.panel}>
+              <b>{t("Other stations on this route", "इस मार्ग के अन्य स्टेशन")}</b>
+              <p>
+                {t(
+                  "Select a station pair to change your search. Check local travel time.",
+                  "खोज बदलने के लिए स्टेशन चुनें। स्थानीय यात्रा का समय जाँचें।",
+                )}
+              </p>
+              {(trains || [])
+                .filter(
+                  (r, i, list) =>
+                    (r.from.code !== from || r.to.code !== to) &&
+                    list.findIndex(
+                      (v) =>
+                        v.from.code === r.from.code && v.to.code === r.to.code,
+                    ) === i,
+                )
+                .map((r) => (
+                  <button
+                    key={key(r)}
+                    disabled={!!busy}
+                    onClick={() => {
+                      reset();
+                      setFrom(r.from.code);
+                      setTo(r.to.code);
+                      document.querySelector("fieldset")?.scrollIntoView();
+                    }}
+                  >
+                    {r.from.name} ({r.from.code}) → {r.to.name} ({r.to.code})
+                  </button>
+                ))}
+            </aside>
+          )}
           <div className={s.results}>
             {[options, buses].map((list, j) => (
               <section key={j} id={j ? "bus-options" : "rail-options"}>
@@ -541,6 +880,16 @@ export function JourneyCompare({ hi }: { hi: boolean }) {
                                 : t("Seats & refund", "सीट और रिफंड")}
                           </button>
                         )
+                      )}
+                      {x.rail && (
+                        <Explore
+                          key={x.id + date + cls}
+                          r={x.rail}
+                          {...{ date, cls, hi }}
+                          refresh={() => quote(x.rail!)}
+                          locked={!!busy}
+                          current={quotes[x.id]}
+                        />
                       )}
                       {detail?.i === x.index && (
                         <Layout data={detail.data} t={t} />
