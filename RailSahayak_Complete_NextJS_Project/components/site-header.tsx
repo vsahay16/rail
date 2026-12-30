@@ -7,6 +7,7 @@ import { useLanguage } from "@/components/language-provider";
 import { trackEvent } from "@/lib/analytics";
 
 const tools = [
+  ["Train vs Bus", "ट्रेन या बस", "/train-vs-bus", "route"],
   ["Bus Search", "बस खोज", "/bus-search", "route"],
   ["Live Train Map", "ट्रेन का नक्शा", "/live-train-map", "pulse"],
   ["Seat Availability", "सीट उपलब्धता", "/seat-availability", "seat"],
@@ -76,4 +77,5 @@ export function SiteHeader() {
     </nav>}
   </div>;
 }
+
 

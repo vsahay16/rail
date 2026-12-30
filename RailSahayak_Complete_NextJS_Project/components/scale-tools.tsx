@@ -2,9 +2,10 @@
 import { useEffect, useState } from "react";
 import { todayInIndia, parseJourneyDate } from "@/lib/seat-availability";
 import { trackEvent } from "@/lib/analytics";
+import { estimateRefund } from "@/lib/travel-math";
 import styles from "./scale.module.css";
 
-type Place = { id: string; name: string };
+export type Place = { id: string; name: string };
 type Stop = { name: string; time: string; date: string; address: string };
 type Seat = {
   id: string;
@@ -15,11 +16,13 @@ type Seat = {
   reservation: string;
   position: { x: number; y: number; width: number; height: number };
 };
-type Details = {
+export type Details = {
   services: { seats: Seat[] }[];
   boarding: Stop[];
   dropping: Stop[];
   policy?: {
+    available?: boolean;
+    partialCancellationAllowed?: boolean;
     summary: string;
     rules: {
       window: { label: string };
@@ -28,10 +31,12 @@ type Details = {
     }[];
   };
 };
-type Bus = {
+export type Bus = {
   routeId: number;
   operator: string;
   busType: string;
+  departureDate?: string;
+  locationMatch?: { exact: boolean | null };
   departureTime: string;
   arrivalTime: string;
   arrivalDate: string;
@@ -41,7 +46,7 @@ type Bus = {
   boardingPoint?: { name: string };
   droppingPoint?: { name: string };
 };
-type Results = {
+export type Results = {
   buses: Bus[];
   to: number;
   total: number;
@@ -59,7 +64,7 @@ type Train = {
 type Snapshot = { trains: Train[]; stale: boolean; at: string };
 type Translate = (en: string, hi: string) => string;
 const blank = { id: "", name: "" };
-async function request<T>(
+export async function request<T>(
   params: Record<string, string>,
   signal?: AbortSignal,
 ): Promise<T> {
@@ -69,7 +74,7 @@ async function request<T>(
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }
-function message(e: unknown, t: Translate) {
+export function message(e: unknown, t: Translate) {
   const code = e instanceof Error ? e.message : "";
   if (code === "429")
     return t(
@@ -88,7 +93,7 @@ function message(e: unknown, t: Translate) {
     "सेवा अभी उपलब्ध नहीं है। बाद में प्रयास करें।",
   );
 }
-function Location({
+export function Location({
   label,
   value,
   change,
@@ -170,7 +175,7 @@ function Location({
     </div>
   );
 }
-function Layout({ data, t }: { data: Details; t: Translate }) {
+export function Layout({ data, t }: { data: Details; t: Translate }) {
   return (
     <div>
       {data.services.map(({ seats }, i) => (
@@ -276,7 +281,73 @@ function Layout({ data, t }: { data: Details; t: Translate }) {
           !data.policy?.summary &&
           t("Check with operator", "ऑपरेटर से पूछें")}
       </details>
+      {data.policy?.available !== false && !!data.policy?.rules?.length && (
+        <Refund policy={data.policy} t={t} />
+      )}
     </div>
+  );
+}
+function Refund({
+  policy,
+  t,
+}: {
+  policy: NonNullable<Details["policy"]>;
+  t: Translate;
+}) {
+  const [fare, setFare] = useState("");
+  return (
+    <details>
+      <summary>{t("Bus refund calculator", "बस रिफंड कैलकुलेटर")}</summary>
+      <label>
+        {t("Fare paid for one seat (₹)", "एक सीट का किराया (₹)")}
+        <input
+          inputMode="decimal"
+          value={fare}
+          placeholder="850"
+          onChange={(e) => setFare(e.target.value.trim())}
+        />
+      </label>
+      <p>
+        {t(
+          "Choose the row matching your cancellation time before departure. Estimates exclude taxes and booking charges. Confirm cutoffs with the operator.",
+          "प्रस्थान से पहले बचे समय के अनुसार पंक्ति देखें। अनुमान में कर और बुकिंग शुल्क शामिल नहीं हैं। ऑपरेटर से समय सीमा जाँचें।",
+        )}
+      </p>
+      {policy.partialCancellationAllowed === false && (
+        <p>
+          {t(
+            "Partial cancellation is not allowed.",
+            "आंशिक रद्दीकरण की अनुमति नहीं है।",
+          )}
+        </p>
+      )}
+      {fare &&
+        policy.rules.map((r, i) => {
+          const x = estimateRefund(
+            fare,
+            r.refundPercent,
+            r.cancellationFee?.percent,
+            r.cancellationFee?.fixedAmountPerSeat,
+          );
+          return (
+            <p key={i}>
+              {r.window.label}
+              <br />
+              {x ? (
+                <b>
+                  {t("Refund", "वापसी")} ₹{x.refund.toFixed(2)} ·{" "}
+                  {t("Fee", "शुल्क")} ₹{x.fee.toFixed(2)}
+                </b>
+              ) : (
+                t(
+                  "Check fare or confirm the rule with the operator.",
+                  "किराया या नियम जाँचें।",
+                )
+              )}
+            </p>
+          );
+        })}
+    </details>
   );
 }
 function MapView({ t }: { t: Translate }) {
@@ -494,6 +565,9 @@ export function ScaleTools({ hi, map }: { hi: boolean; map: boolean }) {
         <MapView t={t} />
       ) : (
         <>
+          <a href={hi ? "/hi/train-vs-bus" : "/train-vs-bus"}>
+            {t("Compare with trains", "ट्रेन से तुलना करें")} →
+          </a>
           <p>
             {t(
               "Select both places from suggestions. Times are in IST. Verify fares and availability with the operator before booking.",

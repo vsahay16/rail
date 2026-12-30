@@ -27,7 +27,7 @@ export function ToolPageClient({ config }: { config: ToolConfig }) {
 
   return <main data-mobile-refresh={mobileRefreshEnabled(`/${config.slug}`, language) || undefined} className={`generic-tool-page mobile-tool-${config.slug}`}>
     <section className={`generic-tool-hero${config.slug === "trains-between-stations" ? " route-search-hero" : ""}`}><nav className="breadcrumbs"><Link href="/">{hi ? "होम" : "Home"}</Link><span>/</span><Link href="/tools">{hi ? "टूल्स" : "Tools"}</Link><span>/</span><span>{title}</span></nav><div className="generic-tool-intro"><span className="kicker"><Icon name={config.icon} size={17} />{config.slug === "pnr-alerts" ? (hi ? "जल्द आ रहा है" : "Coming soon") : config.live ? (hi ? "लाइव डेटा टूल" : "Live-data tool") : (hi ? "स्मार्ट यात्रा कैलकुलेटर" : "Smart journey calculator")}</span><h1>{title}</h1><p>{description}</p><div><span><Icon name="shield" size={16} />{hi ? "गोपनीयता पहले" : "Privacy first"}</span><span><Icon name="globe" size={16} />{hi ? "हिंदी और English" : "English and हिंदी"}</span></div></div>{config.slug === "coach-layout" || config.slug === "seat-berth-finder" ? <BerthTools hi={hi} finder={config.slug === "seat-berth-finder"} /> : <ToolEngine key={config.slug} tool={config} />}</section>
-    {["trains-between-stations","cancelled-trains","seat-availability"].includes(config.slug) && <p style={{textAlign:"center",padding:16}}><Link href="/bus-search" onClick={()=>trackEvent("bus_alternative_clicked",{tool:config.slug})}>{hi?"ट्रेन नहीं मिली? बस का समय और किराया देखें":"No suitable train? Compare bus times and fares"} →</Link></p>}
+    {["trains-between-stations","cancelled-trains","seat-availability"].includes(config.slug) && <p style={{textAlign:"center",padding:16}}><Link href="/train-vs-bus" onClick={()=>trackEvent("bus_alternative_clicked",{tool:config.slug})}>{hi?"ट्रेन नहीं मिली? बस का समय और किराया देखें":"No suitable train? Compare train and bus fares"} →</Link></p>}
     {config.slug==="live-train-status" && <p style={{textAlign:"center",padding:16}}><Link href="/live-train-map">{hi?"ट्रेन का नक्शा देखें":"View train map"} →</Link></p>}
 
     <div className="after-tool-chooser"><CoachToolChooser slug={config.slug} hi={hi} /></div>
@@ -47,6 +47,7 @@ export function ToolPageClient({ config }: { config: ToolConfig }) {
 
   </main>;
 }
+
 
 
 

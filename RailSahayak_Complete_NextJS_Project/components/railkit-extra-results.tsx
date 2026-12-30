@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { record, rows, scalar, stationLabel, type RailRecord } from "@/lib/rail-data";
+import { stationCode, record, rows, scalar, stationLabel, type RailRecord } from "@/lib/rail-data";
 import { LocalizedLink as Link } from "./localized-link";
 const facilities: Record<string,[string,string]> = {
   platforms:["Platform labels","प्लेटफॉर्म"],stationCategory:["Station category","स्टेशन श्रेणी"],wheelchairAvailable:["Wheelchair service listed","व्हीलचेयर सुविधा"],liftCount:["Lifts","लिफ्ट"],escalatorCount:["Escalators","एस्केलेटर"],toiletCount:["Toilets","शौचालय"],retiringRoomCount:["Retiring rooms","रिटायरिंग रूम"],waitingRoomSeatCount:["Waiting-room seats","प्रतीक्षालय सीटें"],footOverBridgeCount:["Foot overbridges","पैदल पुल"],foodPlazaAvailable:["Food plaza","फूड प्लाज़ा"],parkingAvailable:["Parking","पार्किंग"],waterFacilityCount:["Water facilities","पानी की सुविधाएँ"],enquiryOfficeCount:["Enquiry offices","पूछताछ कार्यालय"],electronicTrainDisplayAvailable:["Electronic train display","इलेक्ट्रॉनिक ट्रेन डिस्प्ले"]
@@ -23,7 +23,12 @@ export function RailkitExtraResults({slug,data,hi}:{slug:string;data:RailRecord;
  <div className="rail-train-list">{shown.map((t,i)=><article key={`${scalar(t.number)}-${i}`}><div className="rail-train-title"><span>{scalar(t.number)}</span><h3>{scalar(t.name)}</h3></div>
  {slug==="station-timetable" && <><p>{scalar(t.source)} → {scalar(t.destination)}</p><p>{hi?"निर्धारित आगमन":"Scheduled arrival"}: {value(t.arrival)} · {hi?"प्रस्थान":"Departure"}: {value(t.departure)}</p><p>{hi?"श्रेणियाँ":"Classes"}: {value(t.classes)}</p></>}
  {slug==="cancelled-trains" && <><p><strong>{t.kind==="partial"?(hi?"आंशिक रद्द":"Partially cancelled"):(hi?"पूरी तरह रद्द":"Fully cancelled")}</strong> · {scalar(t.date)}</p><p>{t.kind==="partial"?`${stationLabel(record(t.segment).from)||"—"} → ${stationLabel(record(t.segment).to)||"—"}`:`${stationLabel(t.source)||"—"} → ${stationLabel(t.destination)||"—"}`}</p></>}
+ {slug==="cancelled-trains"&&<Link className="route-seat-link" href="/train-vs-bus" onClick={()=>{
+ const a=t.kind==="partial"?record(t.segment).from:t.source,b=t.kind==="partial"?record(t.segment).to:t.destination
+ try{sessionStorage.setItem("railq-compare",JSON.stringify({from:stationCode(a),to:stationCode(b),a:stationLabel(a),b:stationLabel(b),date:scalar(t.date),exclude:scalar(t.number),at:Date.now()}))}catch{}
+ }}>{hi?"वैकल्पिक ट्रेन और बस खोजें":"Find other trains and buses"} →</Link>}
  {/^\d{5}$/.test(scalar(t.number)) && <Link className="route-seat-link" href={`/train-schedule?train=${scalar(t.number)}`}>{hi?"समय-सारणी देखें":"View timetable"}</Link>}
  </article>)}</div></>}
  </div>;
 }
+

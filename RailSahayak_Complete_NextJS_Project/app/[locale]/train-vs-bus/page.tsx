@@ -1,0 +1,18 @@
+import { pageMetadata } from "@/lib/request-seo";
+import { JourneyCompare } from "@/components/journey-compare";
+type Props = { params: Promise<{ locale: string }> };
+export async function generateMetadata({ params }: Props) {
+  return pageMetadata({
+    locale: (await params).locale,
+    path: "/train-vs-bus",
+    title: "Train vs Bus – Compare Available Fares and Travel Times",
+    titleHi: "ट्रेन या बस – किराया, सीट और समय की तुलना",
+    description:
+      "Find alternatives to a waitlisted or cancelled train. Compare train seats with bus fares, stops and cancellation terms.",
+    descriptionHi:
+      "वेटलिस्ट या रद्द ट्रेन के विकल्प खोजें। ट्रेन और बस की सीट, किराया और समय मिलाएँ।",
+  });
+}
+export default async function Page({ params }: Props) {
+  return <JourneyCompare hi={(await params).locale === "hi"} />;
+}

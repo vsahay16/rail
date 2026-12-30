@@ -1,0 +1,42 @@
+.select {
+  display: block;
+  background: white;
+  color: #102e45;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 10px;
+  padding: 10px;
+  border: 1px solid #94aeba;
+  margin-top: 6px;
+  font: inherit;
+}
+.summary {
+  background: #11354a;
+  color: white;
+  border-radius: 16px;
+  padding: 22px;
+}
+.summary h2,
+.summary p {
+  color: white;
+}
+.summary strong {
+  color: #97efda;
+}
+.results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.results .best {
+  border: 2px solid #067764;
+  background: #f2fcf7;
+}
+.results article {
+  padding: 14px;
+}
+@media (max-width: 650px) {
+  .results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
