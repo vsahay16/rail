@@ -1,5 +1,5 @@
 import { toolConfigs } from "./tool-registry";
-export const analyticsEvents=new Set(["tool_page_view","homepage_view","search_tab_selected","tool_completed","live_tool_submitted","live_tool_result","tool_card_clicked","journey_cta_clicked","calculator_completed","calculator_submitted","calculator_validation_error","seat_comparison_result","calendar_reminder_downloaded","pnr_prediction_requested","pnr_prediction_result","language_changed","ad_slot_view","dynamic_rail_page_loaded","pnr_page_view","pnr_validation_error","pnr_lookup_submitted","pnr_lookup_result","journey_plan_requested","journey_plan_result","journey_dashboard_loaded","web_vital","saved_journey_action","next_step_clicked","tool_shared"]);
+export const analyticsEvents=new Set(["bus_alternative_clicked","bus_search_result","bus_details_result","train_map_result","tool_page_view","homepage_view","search_tab_selected","tool_completed","live_tool_submitted","live_tool_result","tool_card_clicked","journey_cta_clicked","calculator_completed","calculator_submitted","calculator_validation_error","seat_comparison_result","calendar_reminder_downloaded","pnr_prediction_requested","pnr_prediction_result","language_changed","ad_slot_view","dynamic_rail_page_loaded","pnr_page_view","pnr_validation_error","pnr_lookup_submitted","pnr_lookup_result","journey_plan_requested","journey_plan_result","journey_dashboard_loaded","web_vital","saved_journey_action","next_step_clicked","tool_shared"]);
 const allowed:Record<string,Set<string>>={
  device:new Set(["mobile","desktop"]),metric:new Set(["LCP","INP","CLS"]),rating:new Set(["good","needs-improvement","poor"]),action:new Set(["save","reuse"]),step:new Set(["pnr","berth","running","rac","waiting","alternatives","chart","reminder"]),language:new Set(["en","hi"]),tool:new Set([...toolConfigs.flatMap(t=>[t.slug,t.title]),"pnr","live","between","schedule","availability","fare","booking","booking_date"]),
  tab:new Set(["pnr","live","between","schedule","availability","fare","booking"]),
@@ -18,3 +18,4 @@ export function safeAnalyticsProperties(input:unknown){
 }
 // No query, fragment or numeric identifier is accepted into page analytics.
 export function safeAnalyticsPath(value:unknown){return typeof value==="string"&&value.length<=180&&/^\/(?:[a-z-]+\/?)*$/.test(value)?value:"/tools";}
+

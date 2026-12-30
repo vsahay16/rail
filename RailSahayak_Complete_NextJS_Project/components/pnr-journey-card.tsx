@@ -27,6 +27,7 @@ export function PnrJourneyCard({ summary: s, hi, pnr }: { summary: Summary; hi: 
     {pnr && s.passengers.some(p => /WL|^RAC/i.test(p.current)) && <PnrPrediction key={pnr} pnr={pnr} hi={hi} />}
     <nav className={styles.actions} aria-label={text("Next journey steps", "यात्रा के अगले चरण")}>
       {waiting && <Link className="primary-next-step" href={`/trains-between-stations?${new URLSearchParams({ from: s.fromCode, to: s.toCode, date: s.journeyDate })}`} onClick={() => trackEvent("next_step_clicked", {tool:"pnr-status",step:"alternatives"})}>{text("Compare seats on other trains or dates", "दूसरी ट्रेनों या तारीखों की सीटें मिलाएँ")} →</Link>}
+      {waiting && <Link href="/bus-search" onClick={()=>{try{sessionStorage.setItem("railq-bus",JSON.stringify([s.from,s.to,s.journeyDate]))}catch{} trackEvent("bus_alternative_clicked")}}>{text("Check buses for this journey","इस यात्रा के लिए बस देखें")} →</Link>}
       <Link className={waiting ? undefined : "primary-next-step"} href={nextHref} onClick={() => trackEvent("next_step_clicked", {tool:"pnr-status",step})}>{nextLabel} →</Link>
       {waiting && <Link href="/guides/waitlisted-ticket-after-chart-preparation">{text("Chart prepared and still WL?", "चार्ट के बाद भी WL है?")} →</Link>}
       {s.trainNumber && <Link href={`/train/${encodeURIComponent(s.trainNumber)}`}>{text("Train schedule", "ट्रेन समय-सारणी")} →</Link>}
@@ -36,3 +37,4 @@ export function PnrJourneyCard({ summary: s, hi, pnr }: { summary: Summary; hi: 
     <p className={styles.note}>{text("Latest provider response, not a ticket. Check each passenger separately.","प्रदाता से मिला नवीनतम उत्तर, यह टिकट नहीं है। हर यात्री की स्थिति अलग जाँचें।")}</p>
   </section>;
 }
+

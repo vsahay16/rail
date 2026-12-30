@@ -1,0 +1,136 @@
+.wrap {
+  max-width: 880px;
+  margin: 36px auto;
+  padding: 20px;
+  color: #102e45;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.wrap h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  letter-spacing: -0.025em;
+  margin: 8px 0;
+}
+.wrap p,
+.wrap h2,
+.wrap h3 {
+  margin: 12px 0;
+}
+.wrap small {
+  color: #08695f;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.wrap fieldset,
+.wrap article {
+  padding: 20px;
+  border: 1px solid #d5e3e7;
+  border-radius: 18px;
+  margin: 18px 0;
+  background: white;
+  min-width: 0;
+}
+.wrap fieldset {
+  background: #f0f8f7;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.wrap input,
+.wrap button,
+.wrap summary {
+  font: inherit;
+  padding: 11px 14px;
+  border-radius: 10px;
+  min-height: 48px;
+  box-sizing: border-box;
+}
+.wrap input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  border: 1px solid #94aeba;
+  background: white;
+  color: #153348;
+  font-size: 16px;
+}
+.wrap button,
+.wrap summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.wrap button {
+  background: #07665d;
+  color: white;
+  border: none;
+}
+.wrap button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.wrap summary,
+.wrap .train,
+.list button {
+  background: #edf5f7;
+  color: #153348;
+  text-align: left;
+  width: 100%;
+  margin-top: 6px;
+}
+.wrap button:hover:enabled {
+  background: #144765;
+  color: white;
+}
+.field {
+  position: relative;
+}
+.list {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  width: 100%;
+  max-height: 240px;
+  overflow: auto;
+  background: white;
+  box-shadow: 0 10px 24px #1233;
+  padding: 6px;
+}
+.scroll {
+  overflow: auto;
+}
+.deck {
+  grid-auto-columns: 108px;
+  grid-auto-rows: minmax(76px, auto);
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.deck div {
+  background: #edf1f4;
+  border-radius: 8px;
+  padding: 7px;
+  font-size: 12px;
+}
+.deck div[data-free="true"] {
+  background: #d6f6ea;
+  color: #05564c;
+}
+.wrap iframe {
+  width: 100%;
+  height: 320px;
+  border: 0;
+  border-radius: 12px;
+}
+@media (max-width: 620px) {
+  .wrap fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wrap {
+    margin: 8px auto;
+    padding: 14px;
+  }
+  .wrap article {
+    padding: 12px;
+  }
+}

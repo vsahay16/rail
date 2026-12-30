@@ -97,13 +97,7 @@ async function fetchRailwayOnce(endpoint: string, action: string, body?: RailRec
       if (problem) throw new RailServiceError("INVALID_COMBINATION", problem, 400, 0);
     }
   }
-  const quota = integerSetting("RAILKIT_MONTHLY_QUOTA", 0, 10000000);
-  const burst = integerSetting("RAILKIT_BURST_LIMIT", 0, 10000);
-  if (!quota || !burst) throw new RailServiceError("PROTECTION_UNAVAILABLE", "Configure the RailKit plan allowance before enabling lookups.");
-  const budget = record(await database("rpc/railkit_api_reserve", {
-    p_limit: Math.max(1, Math.floor(quota * 0.8)), p_burst: burst, p_reset_day: integerSetting("RAILKIT_QUOTA_RESET_DAY", 1, 28),
-  }));
-  if (budget.allowed !== true) throw new RailServiceError(String(budget.reason || "API_BUDGET_REACHED"), "Live requests are temporarily limited.", 429, Number(budget.retry_after) || 60);
+  await reserveProviderCall();
   // Reserve each transport invocation, including errors. RailQ does not retry automatically.
   let result: {status: number; payload: RailRecord; retryAfter?: number};
   try { result = await callRailkit(endpoint, action, key); }
@@ -128,3 +122,14 @@ async function fetchRailwayOnce(endpoint: string, action: string, body?: RailRec
 }
 
 
+
+
+export async function reserveProviderCall() {
+  const quota = integerSetting("RAILKIT_MONTHLY_QUOTA", 0, 10000000);
+  const burst = integerSetting("RAILKIT_BURST_LIMIT", 0, 10000);
+  if (!quota || !burst) throw new RailServiceError("PROTECTION_UNAVAILABLE", "Configure the RailKit plan allowance before enabling lookups.");
+  const budget = record(await database("rpc/railkit_api_reserve", {
+    p_limit: Math.max(1, Math.floor(quota * 0.8)), p_burst: burst, p_reset_day: integerSetting("RAILKIT_QUOTA_RESET_DAY", 1, 28),
+  }));
+  if (budget.allowed !== true) throw new RailServiceError(String(budget.reason || "API_BUDGET_REACHED"), "Live requests are temporarily limited.", 429, Number(budget.retry_after) || 60);
+}
