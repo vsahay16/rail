@@ -74,6 +74,7 @@ export function Plans({ hi }: { hi: boolean }) {
           </Link>
         ))}
       </div>
+      <Link href="/routes">{hi?"सभी ट्रेन और बस मार्ग":"Browse train and bus routes"} →</Link>
     </section>
   );
 }

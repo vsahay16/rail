@@ -215,14 +215,14 @@ function Connect({
   to,
   date,
   hi,
-  expanded=false,
+  expanded = false,
   exclude,
 }: {
   from: string;
   to: string;
   date: string;
   hi: boolean;
-  expanded?:boolean;
+  expanded?: boolean;
   exclude: string;
 }) {
   const t = hi ? hindi : en;
@@ -348,14 +348,24 @@ function Connect({
   );
 }
 
-export function JourneyCompare({ hi }: { hi: boolean }) {
+export function JourneyCompare({
+  hi,
+  initial,
+  title,
+  children,
+}: {
+  hi: boolean;
+  initial?: { from: string; to: string; a: string; b: string };
+  title?: string;
+  children?: React.ReactNode;
+}) {
   const t = hi ? hindi : en;
-  const [from, setFrom] = useState(""),
-    [to, setTo] = useState(""),
+  const [from, setFrom] = useState(initial?.from ?? ""),
+    [to, setTo] = useState(initial?.to ?? ""),
     [date, setDate] = useState(todayInIndia),
     [cls, setClass] = useState("3A");
-  const [a, setA] = useState(empty),
-    [b, setB] = useState(empty),
+  const [a, setA] = useState(initial ? { id: "", name: initial.a } : empty),
+    [b, setB] = useState(initial ? { id: "", name: initial.b } : empty),
     [exclude, omit] = useState("");
   const [trains, setTrains] = useState<Rail[]>(),
     [result, setResult] = useState<Results>(),
@@ -370,7 +380,7 @@ export function JourneyCompare({ hi }: { hi: boolean }) {
     try {
       const raw = sessionStorage.getItem("railq-compare");
       sessionStorage.removeItem("railq-compare");
-      if (raw) {
+      if (raw && !initial) {
         const data = JSON.parse(raw);
         if (Math.abs(Date.now() - data.at) < 300000) {
           setFrom(data.from || "");
@@ -600,7 +610,7 @@ export function JourneyCompare({ hi }: { hi: boolean }) {
   return (
     <main className={styles.wrap}>
       <small>RAILQ / {t("JOURNEY PLANNER", "यात्रा योजना")}</small>
-      <h1>{t("Train vs bus", "ट्रेन या बस")}</h1>
+      <h1>{title ?? t("Train vs bus", "ट्रेन या बस")}</h1>
       <p>
         {t(
           "Choose railway stations and confirm the matching bus cities. Check a train to include its fare and availability in the comparison.",
@@ -921,6 +931,7 @@ export function JourneyCompare({ hi }: { hi: boolean }) {
         </p>
         <Links hi={hi} />
       </section>
+      {children}
     </main>
   );
 }

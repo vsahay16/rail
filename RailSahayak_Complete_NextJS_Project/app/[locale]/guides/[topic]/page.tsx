@@ -40,5 +40,6 @@ export default async function GuidePage({ params }: { params: Promise<{ locale: 
       { "@type": "ListItem", position: 2, name: hi ? "गाइड" : "Guides", item: absoluteUrl(`${hi ? "/hi" : ""}/guides`) },
       { "@type": "ListItem", position: 3, name: title, item: absoluteUrl(path) },
     ] },
-  ] }} />{article ? <TravelArticlePage article={article} /> : <GuideDetail guide={guide} />}</>;
+  ] }} />{article ? <TravelArticlePage article={article} /> : <GuideDetail guide={guide} />}{["3e-vs-3a-train-class","gnwl-rlwl-pqwl-tqwl-difference","waitlisted-ticket-after-chart-preparation","vikalp-and-alternate-routes","train-cancelled-delayed-refund"].includes(topic)&&<aside style={{maxWidth:900,margin:"24px auto",padding:20}}><strong>{hi?"सीट नहीं मिल रही?":"Still looking for a seat?"}</strong> <a href={(hi?"/hi":"")+"/routes"}>{hi?"मार्ग के अनुसार ट्रेन और बस मिलाएँ":"Compare trains and buses by route"}</a> · <a href={(hi?"/hi":"")+"/connecting-trains"}>{hi?"ट्रेन बदलने के विकल्प":"Find connecting trains"}</a></aside>}</>;
 }
+

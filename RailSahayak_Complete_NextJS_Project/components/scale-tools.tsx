@@ -703,6 +703,7 @@ export function ScaleTools({ hi, map }: { hi: boolean; map: boolean }) {
           )}
         </>
       )}
+      {!map&&<a href={(hi?"/hi":"")+"/bus-refund-calculator"}>{hi?"बस रिफंड कैलकुलेटर":"Calculate bus cancellation charges"} →</a>}
     </main>
   );
 }
