@@ -215,12 +215,14 @@ function Connect({
   to,
   date,
   hi,
+  expanded=false,
   exclude,
 }: {
   from: string;
   to: string;
   date: string;
   hi: boolean;
+  expanded?:boolean;
   exclude: string;
 }) {
   const t = hi ? hindi : en;
@@ -275,7 +277,7 @@ function Connect({
     }
   }
   return (
-    <details className={s.panel}>
+    <details open={expanded} className={s.panel}>
       <summary>
         {t("Find connecting trains", "कनेक्टिंग ट्रेन खोजें")} · {from} → {to}
       </summary>
@@ -909,6 +911,99 @@ export function JourneyCompare({ hi }: { hi: boolean }) {
           </div>
         </>
       )}
+      <section className={s.panel}>
+        <h2>{t("Which journey costs less?", "कौन सी यात्रा सस्ती है?")}</h2>
+        <p>
+          {t(
+            "Check seats and fare for each train you want to compare. A ₹600 waitlisted fare cannot beat a ₹750 bus with seats in the available results. Bus fares start at the listed price. Check your seat and the cost of reaching the boarding point.",
+            "हर चुनी ट्रेन का किराया और सीट जाँचें। ₹600 की वेटलिस्ट टिकट उपलब्ध विकल्पों में ₹750 की खाली सीट वाली बस से सस्ती नहीं गिनी जाएगी। बस का शुरुआती किराया दिखता है। सीट और स्टॉप पहुँचने का खर्च भी देखें।",
+          )}
+        </p>
+        <Links hi={hi} />
+      </section>
     </main>
+  );
+}
+export function TransferPage({ hi }: { hi: boolean }) {
+  const [from, a] = useState(""),
+    [to, b] = useState(""),
+    [date, c] = useState(todayInIndia);
+  const t = hi ? hindi : en;
+  return (
+    <main className={styles.wrap}>
+      <h1>
+        {t(
+          "Find connecting trains via a station",
+          "एक स्टेशन पर ट्रेन बदलकर यात्रा खोजें",
+        )}
+      </h1>
+      <p>
+        {t(
+          "Enter your starting station, destination and date. Then choose where to change trains. Both departures must be on the same date in India.",
+          "प्रस्थान स्टेशन, गंतव्य और तारीख डालें। फिर ट्रेन बदलने का स्टेशन चुनें। दोनों ट्रेनें एक ही दिन चलनी चाहिए।",
+        )}
+      </p>
+      <fieldset>
+        {[from, to].map((v, i) => (
+          <label key={i}>
+            {i ? t("To", "कहाँ तक") : t("From", "कहाँ से")}
+            <StationInput
+              name={i ? "to" : "from"}
+              hi={hi}
+              value={v}
+              onChange={(x) => (i ? b : a)(x.trim().toUpperCase())}
+            />
+          </label>
+        ))}
+        <label>
+          {t("Travel date", "यात्रा की तारीख")}
+          <input
+            type="date"
+            min={todayInIndia()}
+            value={date}
+            onChange={(e) => c(e.target.value)}
+          />
+        </label>
+      </fieldset>
+      {from !== to &&
+        [from, to].every((x) => /^[A-Z0-9]{1,5}$/.test(x)) &&
+        date >= todayInIndia() && (
+          <Connect
+            key={from + "-" + to + date}
+            {...{ from, to, date, hi }}
+            expanded
+            exclude=""
+          />
+        )}
+      <h2>
+        {t(
+          "How much time do I have to change trains?",
+          "ट्रेन बदलने के लिए कितना समय मिलेगा?",
+        )}
+      </h2>
+      <p>
+        {t(
+          "RailQ shows scheduled gaps of 1 to 6 hours at the same station. An arrival at 10 am and departure at 11 am qualifies, but a 25-minute delay leaves just 35 minutes. Check both tickets separately.",
+          "एक ही स्टेशन पर 1 से 6 घंटे के अंतर वाले विकल्प दिखते हैं। सुबह 10 बजे पहुँचकर 11 बजे दूसरी ट्रेन लेनी हो तो 25 मिनट की देरी से केवल 35 मिनट बचेंगे। दोनों टिकट अलग जाँचें।",
+        )}
+      </p>
+      <Links hi={hi} />
+    </main>
+  );
+}
+function Links({ hi }: { hi: boolean }) {
+  return (
+    <nav style={{ display: "flex", flexWrap: "wrap", gap: 18 }}>
+      {[
+        ["seat-availability", "Check seats", "सीट जाँचें"],
+        ["train-history", "Check average delays", "औसत देरी"],
+        ["train-vs-bus", "Compare buses", "बस से तुलना"],
+        ["connecting-trains", "Find connections", "ट्रेन बदलें"],
+      ].map(([path, en, h]) => (
+        <a key={path} href={(hi ? "/hi/" : "/") + path}>
+          {hi ? h : en} →
+        </a>
+      ))}
+    </nav>
   );
 }

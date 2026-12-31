@@ -1,0 +1,57 @@
+.strip {
+  display: block;
+  text-align: center;
+  background: #103952;
+  color: white;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.strip b {
+  color: #a5f4dd;
+}
+.block {
+  width: min(1100px, 92%);
+  margin: 32px auto;
+  color: #15354b;
+  line-height: 1.6;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 12px;
+}
+.grid a,
+.box {
+  display: block;
+  padding: 18px;
+  border: 1px solid #c7deda;
+  border-radius: 16px;
+  background: #f6fbfa;
+  color: #174259;
+}
+.grid a:hover {
+  border-color: #058073;
+}
+.grid strong {
+  display: block;
+  color: #006c60;
+  font-size: 18px;
+}
+.box input,
+.box button {
+  font: inherit;
+  padding: 10px;
+  border-radius: 9px;
+  border: 1px solid #819ea8;
+  max-width: 100%;
+  margin: 6px;
+}
+.box button {
+  background: #095766;
+  color: white;
+  cursor: pointer;
+}
+.box button:disabled {
+  opacity: 0.6;
+}

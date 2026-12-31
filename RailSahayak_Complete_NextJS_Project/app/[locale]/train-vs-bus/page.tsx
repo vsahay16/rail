@@ -8,7 +8,7 @@ export async function generateMetadata({ params }: Props) {
     title: "Train vs Bus – Compare Available Fares and Travel Times",
     titleHi: "ट्रेन या बस – किराया, सीट और समय की तुलना",
     description:
-      "Find alternatives to a waitlisted or cancelled train. Compare train seats with bus fares, stops and cancellation terms.",
+      "Compare train and bus fares, seat availability and overnight journeys. Check nearby dates and find alternatives to a waitlisted or cancelled train.",
     descriptionHi:
       "वेटलिस्ट या रद्द ट्रेन के विकल्प खोजें। ट्रेन और बस की सीट, किराया और समय मिलाएँ।",
   });
@@ -16,3 +16,4 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params }: Props) {
   return <JourneyCompare hi={(await params).locale === "hi"} />;
 }
+

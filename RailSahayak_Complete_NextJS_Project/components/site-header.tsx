@@ -8,6 +8,8 @@ import { trackEvent } from "@/lib/analytics";
 
 const tools = [
   ["Train vs Bus", "ट्रेन या बस", "/train-vs-bus", "route"],
+  ["Connecting Trains","कनेक्टिंग ट्रेन","/connecting-trains","route"],
+  ["Train History","ट्रेन का रिकॉर्ड","/train-history","clock"],
   ["Bus Search", "बस खोज", "/bus-search", "route"],
   ["Live Train Map", "ट्रेन का नक्शा", "/live-train-map", "pulse"],
   ["Seat Availability", "सीट उपलब्धता", "/seat-availability", "seat"],

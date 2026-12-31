@@ -1,4 +1,5 @@
 "use client";
+import {Announcement,Plans} from "@/components/planning";
 import { mobileRefreshEnabled } from "@/lib/protected-pages";
 import { LiveTripActions } from "@/components/trip-actions";
 import type { SavedTrip } from "@/lib/saved-trips";
@@ -187,6 +188,7 @@ export default function Home() {
 
   return (
     <main data-mobile-refresh={mobileRefreshEnabled("/", language) || undefined} className={language === "hi" ? "mobile-home" : undefined}>
+      <Announcement hi={language==="hi"} />
       <section className="hero" id="top">
         <div className="hero-copy"><div className="eyebrow"><span className="live-dot" /> {t.badge}</div><h1>{t.titleA}<br /><em>{t.titleB}</em></h1><p>{t.intro}</p><div className="trust-inline"><span><Icon name="shield" size={17} /> {t.privacy}</span><span><Icon name="pulse" size={17} /> {t.updated}</span></div></div>
         <div className="hero-visual" aria-label={language === "hi" ? "आधुनिक भारतीय यात्री ट्रेन यात्रा" : "Modern Indian passenger train journey"}>
@@ -225,6 +227,7 @@ export default function Home() {
       <AdSlot placement="top" format="970 × 90 / 320 × 100" className="top-ad" />
 
       <SavedPlaces hi={language === "hi"} />
+      <Plans hi={language==="hi"} />
       <section className="section tools-section" id="tools">
         <div className="section-heading"><div><span className="kicker">{t.toolsKicker}</span><h2>{t.toolsTitle}</h2></div><p>{t.toolsDescription}</p></div>
         <div className="tool-grid">{tools.map((tool, index) => <Link className="tool-card" key={tool.title} href={tool.href} onClick={() => trackEvent("tool_card_clicked", { tool: tool.title })}><span className={`tool-icon ${tool.accent}`}><Icon name={tool.icon} /></span><span className="tool-number">0{index + 1}</span><h3>{language === "hi" ? tool.titleHi : tool.title}</h3><p>{language === "hi" ? tool.descriptionHi : tool.description}</p><span className="tool-link">{t.openTool} <Icon name="arrow" size={16} /></span></Link>)}</div>
@@ -244,5 +247,6 @@ export default function Home() {
     </main>
   );
 }
+
 
 
